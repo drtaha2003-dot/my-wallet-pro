@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22242E">
+<title>محفظتي — إدارة أموال وادخار الطلاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  :root{
+    /* ---- hex fallback tokens (used automatically if oklch() unsupported) ---- */
+    --navy:#22242E;
+    --teal:#6D4FD6;
+    --accent:#FF8A5C;
+    --green:#3FA671;
+    --bg:#F5F3EE;
+    --card:#FFFFFF;
+    --amber:#EFC24C;
+    --red:#DD5136;
+    --r-lg:28px;
+    --r-md:20px;
+    --r-sm:14px;
+    --shadow-sm:0 4px 14px rgba(34,36,46,.08);
+    --shadow-md:0 12px 30px rgba(34,36,46,.12);
+    --shadow-hero:0 18px 34px -14px rgba(109,79,214,.45);
+    --shadow-fab:0 14px 26px -8px rgba(109,79,214,.5);
+  }
+  /* ---- Confident Energy palette (progressive enhancement) ---- */
+  @supports (color:oklch(50% .1 200)){
+    :root{
+      --navy:oklch(22% 0.03 285);
+      --teal:oklch(58% 0.21 291);
+      --accent:oklch(72% 0.19 38);
+      --green:oklch(70% 0.15 152);
+      --bg:oklch(96% 0.006 80);
+      --amber:oklch(80% 0.14 85);
+      --red:oklch(62% 0.19 18);
+      --shadow-sm:0 4px 14px oklch(22% 0.03 285 / 0.08);
+      --shadow-md:0 12px 30px oklch(22% 0.03 285 / 0.12);
+      --shadow-hero:0 18px 34px -14px oklch(55% 0.2 291 / 0.5);
+      --shadow-fab:0 14px 26px -8px oklch(55% 0.2 291 / 0.55);
+    }
+  }
+  body{
+    background:var(--bg);
+    color:var(--navy);
+    font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+  button,input,select{font-family:inherit;}
+  button{cursor:pointer;}
+  img,svg{display:block;}
+  .icon{width:20px;height:20px;flex-shrink:0;}
+  a{color:inherit;}
+  .num{font-family:'Space Grotesk','IBM Plex Sans Arabic',sans-serif;}
+
+  /* ---------- layout ---------- */
+  .app{min-height:100vh;padding-bottom:112px;}
+  .sidebar{display:none;}
+  .main-wrap{max-width:640px;margin:0 auto;padding:0 16px;}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 4px 6px;}
+  .topbar-brand-mobile{font-size:11px;color:var(--teal);font-weight:800;margin-bottom:3px;letter-spacing:.2px;}
+  .topbar-greeting{font-size:20px;font-weight:800;color:var(--navy);}
+  .topbar-date{font-size:12.5px;color:#8A8B95;padding-top:4px;}
+  .content{padding-bottom:10px;}
+  .page{display:none;}
+  .page.active{display:block;animation:pageIn .35s ease;}
+  @keyframes pageIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .page-title-row{display:flex;justify-content:space-between;align-items:center;margin:16px 0 14px;}
+  .page-title-row h2{font-size:19px;font-weight:800;margin:0;}
+
+  /* ---------- hero card (gradient — "confident energy" moment) ---------- */
+  .hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--teal) 0%,#9A5FC9 55%,var(--accent) 100%);border-radius:var(--r-lg);box-shadow:var(--shadow-hero);padding:26px 22px 24px;margin-bottom:16px;color:#fff;}
+  .hero-info{width:100%;}
+  .ring-label{font-size:11.5px;font-weight:700;opacity:.88;}
+  .ring-value{font-size:32px;font-weight:700;line-height:1.2;margin-top:6px;}
+  .hero-bar-track{height:10px;background:rgba(255,255,255,.28);border-radius:999px;margin-top:18px;overflow:hidden;}
+  .hero-bar-fill{height:100%;width:0%;background:#fff;border-radius:999px;transition:width .9s cubic-bezier(.4,0,.2,1);}
+  .income-expense-mini{margin-top:14px;font-size:11px;display:flex;gap:8px;flex-wrap:wrap;}
+  .income-expense-mini span{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-weight:700;}
+  .income-expense-mini b{font-weight:700;}
+  .status-line{margin-top:12px;font-size:12.5px;font-weight:700;opacity:.92;}
+
+  /* ---------- stats grid ---------- */
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+  .stat-card{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:14px 6px;text-align:center;}
+  .stat-label{font-size:10.5px;color:#8A8B95;font-weight:700;margin-bottom:7px;}
+  .stat-value{font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.3;word-break:break-word;}
+  .stat-sub{font-size:11px;color:#9A9BA5;margin-top:3px;line-height:1.3;}
+  .stat-card.tint-income{background:#EAF6EF;}
+  .stat-card.tint-income .stat-label{color:#2F7D57;}
+  .stat-card.tint-expense{background:#FFEEE4;}
+  .stat-card.tint-expense .stat-label{color:#B85A32;}
+  .stat-card.tint-primary{background:#F1EBFC;}
+  .stat-card.tint-primary .stat-label{color:#5B3FA8;}
+
+  /* ---------- advice card ---------- */
+  .advice-card{display:flex;align-items:flex-start;gap:12px;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:16px;margin-bottom:22px;}
+  .advice-icon{flex-shrink:0;width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#F1EBFC;color:var(--teal);}
+  .advice-red .advice-icon{background:#FCEAE4;color:var(--red);}
+  .advice-amber .advice-icon{background:#FBF2DC;color:#B5791F;}
+  .advice-green .advice-icon{background:#E7F5EC;color:var(--green);}
+  .advice-neutral .advice-icon{background:#F0F0F2;color:#9A9BA5;}
+  .advice-text{font-size:13.5px;color:#4A4A55;line-height:1.65;padding-top:6px;}
+
+  /* ---------- section header + goals mini ---------- */
+  .section-header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;}
+  .section-header h3{font-size:15px;font-weight:800;margin:0;}
+  .link-btn{background:none;border:none;color:var(--teal);font-weight:800;font-size:13px;padding:4px;}
+  .goals-mini{display:flex;flex-direction:column;gap:10px;}
+  .goal-mini-card{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:14px;}
+  .goal-mini-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:9px;}
+  .goal-mini-top span:last-child{color:var(--teal);}
+
+  /* ---------- progress bars ---------- */
+  .goal-bar-track{height:8px;background:#F1EBFC;border-radius:999px;overflow:hidden;}
+  .goal-bar-track.sm{height:6px;}
+  .goal-bar-fill{height:100%;background:var(--teal);border-radius:999px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+  /* ---------- empty state ---------- */
+  .empty-state{text-align:center;padding:44px 20px;color:#8A8B95;}
+  .empty-state p{margin:0 0 16px;font-size:14px;line-height:1.6;}
+
+  /* ---------- plan badge ---------- */
+  .plan-badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;padding:6px 14px;border-radius:999px;letter-spacing:.3px;flex-shrink:0;border:none;cursor:pointer;transition:transform .15s ease;white-space:nowrap;}
+  .plan-badge:active{transform:scale(.95);}
+  .plan-badge.free{background:#EDEBF0;color:#5A5A66;}
+  .plan-badge.pro{background:linear-gradient(90deg,var(--teal),var(--accent));color:#fff;}
+  .sidebar-plan-badge{margin:2px 6px 24px;align-self:flex-start;}
+
+  /* ---------- upgrade modal ---------- */
+  .price-row{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:2px 0 20px;}
+  .price-value{font-size:30px;font-weight:800;color:var(--navy);}
+  .price-period{font-size:13px;color:#8A8B95;font-weight:600;}
+  .feature-list{display:flex;flex-direction:column;gap:11px;margin-bottom:22px;}
+  .feature-row{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#4A4A55;font-weight:500;}
+  .feature-row .icon{width:16px;height:16px;color:var(--green);flex-shrink:0;}
+  .pay-methods-label{font-size:12px;font-weight:700;color:#5A5A66;margin-bottom:9px;}
+  .pay-methods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+  .pay-method{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:14px;border:1.5px solid #E9E6EF;background:#FAFAF8;font-size:12px;font-weight:700;color:var(--navy);text-align:center;position:relative;}
+  .pay-method .icon{width:15px;height:15px;flex-shrink:0;}
+  .pay-mark{width:20px;height:20px;border-radius:6px;color:#fff;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+  .pay-method.selected{border-color:var(--teal);background:#F1EBFC;color:var(--teal);}
+  .pay-method.disabled{opacity:.5;cursor:not-allowed;}
+  .method-tag{position:absolute;bottom:-8px;font-size:8.5px;font-weight:800;background:#F0F0F2;color:#9A9BA5;padding:2px 6px;border-radius:999px;}
+  .soon-tag{font-size:9px;font-weight:800;background:#F0F0F2;color:#9A9BA5;padding:2px 6px;border-radius:999px;}
+  .upgrade-note{font-size:11.5px;color:#9A9BA5;text-align:center;line-height:1.65;margin:14px 0 0;}
+  .review-box{background:#F8F6FB;border-radius:var(--r-md);padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;}
+  .review-row{display:flex;justify-content:space-between;font-size:13px;color:#4A4A55;}
+  .review-row b{color:var(--navy);font-weight:800;}
+  .review-back{background:none;border:none;color:var(--teal);font-weight:800;font-size:12.5px;padding:6px 0;margin-bottom:8px;text-align:right;}
+
+  /* ---------- budget preview banner ---------- */
+  .budget-preview-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:14px 16px;margin-bottom:14px;font-size:12.5px;color:#5A5A66;line-height:1.5;flex-wrap:wrap;}
+  .budget-preview-banner button{flex-shrink:0;}
+
+  /* ---------- locked / pro-gated ---------- */
+  .locked-card{text-align:center;color:#8A8B95;}
+  .locked-card .lock-icon{width:46px;height:46px;border-radius:14px;background:#EDEBF0;color:#9A9BA5;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  .locked-card .lock-icon .icon{width:22px;height:22px;}
+  .locked-card h3{margin:0 0 8px;text-align:center;}
+  .locked-card p{font-size:13px;line-height:1.65;margin:0 0 16px;}
+  .locked-tip{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:14px 16px;margin-bottom:22px;color:#8A8B95;font-size:12.5px;line-height:1.5;}
+  .locked-tip .icon{width:18px;height:18px;color:#9A9BA5;flex-shrink:0;}
+  .locked-tip button{flex-shrink:0;background:none;border:none;color:var(--teal);font-weight:800;font-size:12.5px;padding:4px;}
+  .extra-tip{margin-bottom:12px;}
+  .free-preview-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F0F0F2;font-size:13.5px;}
+  .free-preview-row:last-child{border-bottom:none;}
+  .free-preview-row span:first-child{color:#8A8B95;}
+  .free-preview-row span:last-child{font-weight:800;color:var(--navy);}
+  .top3-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F0F0F2;font-size:13px;}
+  .top3-row:last-child{border-bottom:none;}
+  .top3-rank{width:22px;height:22px;border-radius:50%;background:#F1EBFC;color:var(--teal);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .top3-label{flex:1;color:#4A4A55;font-weight:600;}
+  .top3-amt{font-weight:800;color:var(--navy);}
+
+  /* ---------- budget status text ---------- */
+  .budget-status-text{font-size:11.5px;color:#8A8B95;margin-top:8px;}
+  .budget-status-text.amber{color:#B5791F;}
+  .budget-status-text.red{color:var(--red);}
+
+  /* ---------- filter chips ---------- */
+  .filter-chips{display:flex;gap:8px;margin-bottom:14px;}
+  .chip{padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid #E9E6EF;color:var(--navy);font-size:13px;font-weight:600;transition:all .15s ease;}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .chip:active{transform:scale(.96);}
+
+  /* ---------- transactions ---------- */
+  .t-header{display:none;}
+  .t-list{display:flex;flex-direction:column;gap:10px;}
+  .t-row{background:#fff;border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow-sm);position:relative;transition:transform .15s ease;}
+  .t-row:active{transform:scale(.985);}
+  .t-cat{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px;padding-inline-end:70px;}
+  .cat-ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#F1EBFC;color:var(--teal);flex-shrink:0;}
+  .cat-ic.income{background:#E7F5EC;color:var(--green);}
+  .cat-ic .icon{width:18px;height:18px;}
+  .cat-ic[data-cat="food"]{background:oklch(94% 0.035 30 / 1);color:oklch(48% 0.16 30 / 1);}
+  .cat-ic[data-cat="transport"]{background:oklch(94% 0.03 255 / 1);color:oklch(48% 0.16 255 / 1);}
+  .cat-ic[data-cat="study"]{background:oklch(94% 0.03 291 / 1);color:oklch(45% 0.18 291 / 1);}
+  .cat-ic[data-cat="internet"]{background:oklch(94% 0.03 205 / 1);color:oklch(45% 0.15 205 / 1);}
+  .cat-ic[data-cat="housing"]{background:oklch(94% 0.03 165 / 1);color:oklch(42% 0.13 165 / 1);}
+  .cat-ic[data-cat="entertainment"]{background:oklch(94% 0.04 335 / 1);color:oklch(48% 0.18 335 / 1);}
+  .cat-ic[data-cat="clothing"]{background:oklch(94% 0.03 105 / 1);color:oklch(42% 0.12 105 / 1);}
+  .cat-ic[data-cat="health"]{background:oklch(94% 0.035 12 / 1);color:oklch(48% 0.15 12 / 1);}
+  .cat-ic[data-cat="misc"]{background:oklch(94% 0.025 70 / 1);color:oklch(45% 0.11 70 / 1);}
+  .t-amt{font-weight:800;font-size:16px;margin-bottom:4px;}
+  .amt-in{color:var(--green);}
+  .amt-out{color:var(--navy);}
+  .t-date{font-size:12px;color:#9A9BA5;display:inline-block;margin-inline-end:10px;}
+  .t-note{font-size:12px;color:#9A9BA5;}
+  .t-actions{position:absolute;top:14px;inset-inline-end:14px;display:flex;gap:6px;}
+
+  /* ---------- buttons & icon-btn ---------- */
+  .icon-btn{width:34px;height:34px;border-radius:11px;background:#F0F0F2;color:var(--navy);border:none;display:flex;align-items:center;justify-content:center;transition:transform .15s ease;}
+  .icon-btn .icon{width:17px;height:17px;}
+  .icon-btn.danger{color:var(--red);}
+  .icon-btn:active{transform:scale(.9);}
+  .btn-primary{background:linear-gradient(135deg,var(--teal),#9A5FC9);color:#fff;border:none;border-radius:16px;padding:15px;font-weight:700;font-size:15px;box-shadow:0 10px 22px -8px rgba(109,79,214,.5);transition:transform .15s ease;}
+  .btn-primary.full{width:100%;}
+  .btn-primary.sm{padding:10px 18px;font-size:13px;box-shadow:none;}
+  .btn-primary:active{transform:scale(.97);}
+  .btn-secondary{background:#fff;border:1.5px solid #E9E6EF;color:var(--navy);border-radius:16px;padding:14px;font-weight:700;transition:transform .15s ease;}
+  .btn-secondary.full{width:100%;}
+  .btn-secondary.sm{padding:9px 16px;font-size:13px;}
+  .btn-secondary:active{transform:scale(.97);}
+  .btn-danger{background:var(--red);color:#fff;border:none;border-radius:16px;padding:12px 22px;font-weight:700;}
+
+  /* ---------- budget page ---------- */
+  .budget-list{display:flex;flex-direction:column;gap:12px;}
+  .budget-card{background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:16px;}
+  .budget-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .budget-cat{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;}
+  .budget-bar-track{height:9px;background:#F1EBFC;border-radius:999px;overflow:hidden;margin-bottom:10px;}
+  .budget-bar-fill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+  .budget-bar-fill.teal{background:var(--teal);}
+  .budget-bar-fill.amber{background:var(--amber);}
+  .budget-bar-fill.red{background:var(--red);}
+  .budget-bottom{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8A8B95;}
+  .pct-badge{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;}
+  .pct-badge.teal{background:#F1EBFC;color:var(--teal);}
+  .pct-badge.amber{background:#FBF2DC;color:#B5791F;}
+  .pct-badge.red{background:#FCEAE4;color:var(--red);}
+
+  /* ---------- goals page ---------- */
+  .goals-list{display:flex;flex-direction:column;gap:14px;}
+  .goal-card{background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:18px;}
+  .goal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .goal-name{font-weight:800;font-size:15px;}
+  .goal-done-badge{display:flex;align-items:center;gap:5px;background:#E7F5EC;color:var(--green);font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px;}
+  .goal-done-badge .icon{width:13px;height:13px;}
+  .goal-card .goal-bar-track{margin-bottom:10px;}
+  .goal-bottom{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8A8B95;margin-bottom:10px;}
+  .goal-over-note{font-size:11px;color:#9A9BA5;margin:-4px 0 10px;}
+
+  /* ---------- analytics ---------- */
+  .analytics-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:22px 18px;margin-bottom:16px;}
+  .analytics-card h3{font-size:14px;font-weight:800;margin:0 0 18px;}
+  .donut-wrap{position:relative;width:200px;height:200px;margin:0 auto 20px;}
+  .donut-svg{width:100%;height:100%;}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .donut-total-label{font-size:11px;color:#8A8B95;font-weight:700;margin-bottom:4px;}
+  .donut-total-value{font-size:16px;font-weight:800;color:var(--navy);}
+  .legend{display:flex;flex-direction:column;gap:4px;}
+  .legend-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #F0F0F2;font-size:13px;}
+  .legend-row:last-child{border-bottom:none;}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .legend-label{flex:1;color:#4A4A55;font-weight:600;}
+  .legend-amt{font-weight:700;color:var(--navy);}
+  .legend-pct{color:#9A9BA5;width:36px;text-align:left;font-size:12px;}
+  .bar-chart{display:flex;gap:10px;align-items:flex-end;height:170px;padding-top:22px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .bar-value{font-size:10.5px;font-weight:700;color:var(--navy);margin-bottom:6px;white-space:nowrap;}
+  .bar-track{width:100%;max-width:38px;height:118px;background:#F1EBFC;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden;}
+  .bar-fill{width:100%;background:linear-gradient(180deg,var(--teal),var(--accent));border-radius:10px 10px 0 0;transition:height .7s cubic-bezier(.4,0,.2,1);}
+  .bar-label{font-size:10.5px;color:#9A9BA5;margin-top:8px;text-align:center;line-height:1.3;}
+
+  /* ---------- bottom nav + fab ---------- */
+  .bottom-nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:440px;background:#fff;border-radius:24px;box-shadow:0 12px 30px -8px rgba(34,36,46,.18);display:flex;justify-content:space-around;align-items:center;height:62px;z-index:150;}
+  .bn-item{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#B7B4C0;font-size:10px;font-weight:700;flex:1;height:100%;padding-top:8px;transition:color .2s ease;}
+  .bn-item.active{color:var(--teal);}
+  .fab{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--accent));color:#fff;border:5px solid var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-fab);z-index:160;transition:transform .15s ease;}
+  .fab .icon{width:26px;height:26px;}
+  .fab:active{transform:translateX(-50%) scale(.93);}
+
+  /* ---------- modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(34,36,46,.5);display:none;align-items:flex-end;justify-content:center;z-index:300;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:26px 22px 30px;max-height:88vh;overflow-y:auto;animation:sheetUp .28s ease;}
+  @keyframes sheetUp{from{transform:translateY(50px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  @keyframes popIn{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+  .modal-head h3{font-size:17px;font-weight:800;margin:0;}
+  .field{display:block;margin-bottom:14px;}
+  .field span{display:block;font-size:13px;color:#5A5A66;margin-bottom:6px;font-weight:700;}
+  .field input,.field select{width:100%;padding:13px 14px;border:1.5px solid #E9E6EF;border-radius:14px;font-size:15px;background:#FAFAF8;color:var(--navy);}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--teal);background:#fff;}
+  .type-toggle{display:flex;background:#F0F0F2;border-radius:14px;padding:4px;margin-bottom:16px;}
+  .toggle-btn{flex:1;padding:11px;border-radius:11px;border:none;background:transparent;font-weight:700;font-size:13.5px;color:#8A8B95;}
+  .toggle-btn.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);}
+  .form-error{color:var(--red);font-size:12.5px;margin:-6px 0 12px;min-height:14px;}
+  .confirm-text{font-size:14px;color:#5A5A66;line-height:1.6;margin-bottom:22px;}
+  .confirm-actions{display:flex;gap:10px;}
+  .confirm-actions .btn-secondary,.confirm-actions .btn-danger{flex:1;}
+  .goal-progress-box{background:#F8F6FB;border-radius:var(--r-md);padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px;}
+  .goal-progress-row{display:flex;justify-content:space-between;font-size:12.5px;color:#5A5A66;}
+  .goal-progress-row b{color:var(--navy);font-weight:800;}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;bottom:112px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:14px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s ease;z-index:400;box-shadow:var(--shadow-md);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+
+  /* ---------- confetti ---------- */
+  .confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:500;animation:confettiBurst .9s ease-out forwards;}
+  @keyframes confettiBurst{to{transform:translate(var(--dx),var(--dy)) rotate(180deg);opacity:0;}}
+
+  /* ---------- tablet ---------- */
+  @media(min-width:768px){
+    .main-wrap{max-width:720px;}
+    .modal-overlay{align-items:center;padding:20px;}
+    .modal{border-radius:26px;animation:popIn .22s ease;}
+    .toast{bottom:32px;}
+    .goals-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;}
+    .budget-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;}
+    #analyticsContent{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start;}
+    #analyticsContent .analytics-card{margin-bottom:0;}
+  }
+
+  /* ---------- desktop ---------- */
+  @media(min-width:1024px){
+    .sidebar{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;right:0;width:210px;background:linear-gradient(180deg,#26232F 0%,#17151E 100%);padding:22px 14px;z-index:100;box-shadow:-1px 0 0 rgba(255,255,255,.04) inset;}
+    .brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:15.5px;margin-bottom:4px;padding:0 6px;}
+    .brand .icon{width:20px;height:20px;color:var(--accent);}
+    .side-nav{display:flex;flex-direction:column;gap:2px;}
+    .side-link{display:flex;align-items:center;gap:11px;background:none;border:none;color:#B0AABD;padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:700;text-align:right;transition:background .2s ease,color .2s ease;position:relative;}
+    .side-link .icon{width:18px;height:18px;}
+    .side-link.active{background:linear-gradient(90deg,rgba(109,79,214,.32),rgba(109,79,214,.05));color:#fff;}
+    .side-link.active::before{content:'';position:absolute;inset-inline-start:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent);}
+    .side-link:hover{background:rgba(255,255,255,.06);color:#F0EEF5;}
+    .side-link.active:hover{color:#fff;}
+
+    .topbar-brand-mobile{display:none;}
+    .bottom-nav{display:none;}
+    .fab{left:36px;bottom:36px;transform:none;}
+    .fab:active{transform:scale(.93);}
+
+    .main-wrap{margin-right:210px;margin-left:auto;max-width:1220px;padding:0 40px;}
+    .app{padding-bottom:44px;}
+
+    .hero-card{display:flex;align-items:center;gap:40px;padding:32px 42px;}
+    .hero-info{flex:1;}
+    .ring-value{font-size:38px;}
+    .hero-bar-track{max-width:420px;}
+    .income-expense-mini{margin-top:12px;}
+
+    .stats-grid{grid-template-columns:repeat(3,1fr);gap:14px;}
+    .stat-card{padding:18px 14px;}
+    .stat-value{font-size:18px;}
+
+    .goals-list{grid-template-columns:repeat(2,1fr);gap:14px;}
+    .budget-list{grid-template-columns:repeat(2,1fr);gap:14px;}
+    #analyticsContent{grid-template-columns:repeat(2,1fr);gap:16px;}
+
+    .t-header{display:grid;grid-template-columns:2fr 1.1fr 1fr 2fr auto;gap:14px;padding:0 16px 10px;font-size:12px;color:#8A8B95;font-weight:700;}
+    .t-row{display:grid;grid-template-columns:2fr 1.1fr 1fr 2fr auto;align-items:center;gap:14px;padding:14px 16px;}
+    .t-cat{margin-bottom:0;padding-inline-end:0;}
+    .t-amt{margin-bottom:0;}
+    .t-actions{position:static;}
+
+    .analytics-card{padding:26px;}
+    .bar-chart{height:190px;}
+  }
+
+  /* ---------- wide desktop ---------- */
+  @media(min-width:1280px){
+    .stats-grid{grid-template-columns:repeat(6,1fr);gap:14px;}
+    .stat-card{padding:16px 10px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M16 12h3"></path><path d="M3 9h18"></path></svg>
+      <span>محفظتي</span>
+    </div>
+    <span class="plan-badge free sidebar-plan-badge" id="planBadgeSidebar">Free</span>
+    <nav class="side-nav" id="sideNav"></nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div>
+        <div class="topbar-brand-mobile">محفظتي</div>
+        <div class="topbar-greeting" id="greeting">أهلاً بك</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;">
+        <span class="plan-badge free" id="planBadge">Free</span>
+        <div class="topbar-date" id="todayDate"></div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <section class="page active" id="page-dashboard">
+        <div class="hero-card">
+          <div class="hero-info">
+            <div class="ring-label">الرصيد المتبقي</div>
+            <div class="ring-value num" id="balanceValue">٠ د.ع</div>
+            <div class="hero-bar-track"><div class="hero-bar-fill" id="ringProgress"></div></div>
+            <div class="income-expense-mini">
+              <span>الدخل: <b id="miniIncome">—</b></span>
+              <span>المصروف: <b id="miniExpense">—</b></span>
+            </div>
+            <div class="status-line" id="statusLine">—</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card tint-income">
+            <div class="stat-label">إجمالي الدخل</div>
+            <div class="stat-value num" id="statIncome">—</div>
+          </div>
+          <div class="stat-card tint-expense">
+            <div class="stat-label">إجمالي المصروف</div>
+            <div class="stat-value num" id="statExpense">—</div>
+          </div>
+          <div class="stat-card tint-primary">
+            <div class="stat-label">المبلغ المدخر</div>
+            <div class="stat-value num" id="statSaved">—</div>
+          </div>
+          <div class="stat-card tint-primary">
+            <div class="stat-label">نسبة الادخار</div>
+            <div class="stat-value num" id="statSavings">—</div>
+            <div class="stat-sub" id="statSavingsNote"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">أعلى فئة صرف</div>
+            <div class="stat-value num" id="statTopCatAmt">—</div>
+            <div class="stat-sub" id="statTopCat"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">استخدام الميزانية</div>
+            <div class="stat-value num" id="statBudgetUsage">—</div>
+          </div>
+        </div>
+
+        <div class="advice-card" id="adviceCard">
+          <div class="advice-icon" id="adviceIcon"></div>
+          <div class="advice-text" id="adviceText">—</div>
+        </div>
+        <div id="extraTipsWrap"></div>
+
+        <div class="section-header">
+          <h3>أهداف الادخار</h3>
+          <button class="link-btn" onclick="navigateTo('goals')">عرض الكل</button>
+        </div>
+        <div class="goals-mini" id="goalsMini"></div>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-title-row"><h2>المعاملات</h2></div>
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-filter="all">الكل</button>
+          <button class="chip" data-filter="income">دخل</button>
+          <button class="chip" data-filter="expense">مصروف</button>
+        </div>
+        <div class="t-header">
+          <span>الفئة</span><span>المبلغ</span><span>التاريخ</span><span>ملاحظة</span><span></span>
+        </div>
+        <div class="t-list" id="transactionsList"></div>
+      </section>
+
+      <section class="page" id="page-budget">
+        <div class="page-title-row"><h2>الميزانية</h2></div>
+        <div id="budgetBanner"></div>
+        <div class="budget-list" id="budgetList"></div>
+      </section>
+
+      <section class="page" id="page-analytics">
+        <div class="page-title-row"><h2>التحليلات</h2></div>
+        <div id="analyticsContent"></div>
+      </section>
+
+      <section class="page" id="page-goals">
+        <div class="page-title-row">
+          <h2>أهداف الادخار</h2>
+          <button class="btn-primary sm" onclick="tryOpenAddGoal()">هدف جديد</button>
+        </div>
+        <div class="goals-list" id="goalsList"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+  <button class="fab" id="fabBtn" aria-label="إضافة معاملة"></button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ICONS ================= */
+const ICONS = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/>',
+  list:'<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/><path d="M3 9h18"/>',
+  chart:'<path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-8"/><path d="M22 19H2"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash:'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>',
+  close:'<line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/>',
+  check:'<polyline points="4 12 9 17 20 6"/>',
+  alert:'<path d="M12 3l9 16H3Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/>',
+  spark:'<circle cx="12" cy="10" r="5"/><line x1="12" y1="15" x2="12" y2="19"/><line x1="9" y1="19" x2="15" y2="19"/>',
+  income:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11l3-3 3 3"/>',
+  food:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  transport:'<rect x="3" y="6" width="18" height="11" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+  study:'<path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4Z"/><line x1="4" y1="4" x2="4" y2="17"/>',
+  internet:'<path d="M5 13a11 11 0 0 1 14 0"/><path d="M8.5 16.5a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+  housing:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  entertainment:'<path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9Z"/><line x1="10" y1="7" x2="10" y2="17" stroke-dasharray="2 2"/>',
+  clothing:'<path d="M8 3l4 2 4-2 4 4-3 3v11H7V10L4 7Z"/>',
+  health:'<path d="M12 21s-7-4.5-9.5-9C1 8 3 4 7 4c2 0 4 1.5 5 3 1-1.5 3-3 5-3 4 0 6 4 4.5 8-2.5 4.5-9.5 9-9.5 9Z"/>',
+  misc:'<circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/>',
+  lock:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+};
+function icon(name){
+  return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[name]||'')+'</svg>';
+}
+
+/* ================= CATEGORIES ================= */
+const EXPENSE_CATS = [
+  {key:'food', label:'الطعام والمطاعم', icon:'food'},
+  {key:'transport', label:'النقل والمواصلات', icon:'transport'},
+  {key:'study', label:'الدراسة', icon:'study'},
+  {key:'internet', label:'الإنترنت والاتصالات', icon:'internet'},
+  {key:'housing', label:'السكن', icon:'housing'},
+  {key:'entertainment', label:'الترفيه والخروجات', icon:'entertainment'},
+  {key:'clothing', label:'الملابس والمستلزمات الشخصية', icon:'clothing'},
+  {key:'health', label:'الصحة والعناية الشخصية', icon:'health'},
+  {key:'misc', label:'مصاريف متفرقة', icon:'misc'}
+];
+const INCOME_CATS = [
+  {key:'family', label:'مصروف عائلي', icon:'income'},
+  {key:'freelance', label:'عمل حر', icon:'income'},
+  {key:'parttime', label:'عمل جزئي', icon:'income'},
+  {key:'scholarship', label:'منحة دراسية أو مكافأة', icon:'income'},
+  {key:'gift', label:'هدية مالية', icon:'income'},
+  {key:'other', label:'مصادر أخرى', icon:'income'}
+];
+function findCat(type, key){
+  const list = type==='income' ? INCOME_CATS : EXPENSE_CATS;
+  return list.find(c=>c.key===key) || {label:key, icon:'misc'};
+}
+
+const NAV_ITEMS = [
+  {page:'dashboard', label:'الرئيسية', icon:'home'},
+  {page:'transactions', label:'المعاملات', icon:'list'},
+  {page:'budget', label:'الميزانية', icon:'wallet'},
+  {page:'analytics', label:'التحليلات', icon:'chart'},
+  {page:'goals', label:'الادخار', icon:'target'}
+];
+const MONTHS_AR = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+/* ================= PAYMENT PROVIDERS (ready for real backend integration) ================= */
+/* status:'ready_for_backend' means the UI/UX is built and only needs a real backend + merchant
+   account wired up later. No provider is selectable-but-blocked anymore; all five are visually
+   selectable, but none of them trigger a real charge from the frontend. */
+const paymentProviders = [
+  {id:'fib', name:'FIB', description:'دفع عبر تطبيق بنك العراق الأول', status:'ready_for_backend', hue:291, mark:'F'},
+  {id:'fastpay', name:'FastPay', description:'دفع سريع عبر محفظة FastPay', status:'ready_for_backend', hue:38, mark:'▲'},
+  {id:'zaincash', name:'ZainCash', description:'دفع عبر محفظة ZainCash', status:'ready_for_backend', hue:152, mark:'●'},
+  {id:'qi', name:'Qi Card', description:'دفع عبر بوابة Qi للتجار', status:'ready_for_backend', hue:85, mark:'Q'},
+  {id:'card', name:'Mastercard / Visa', description:'دفع بالبطاقات المصرفية', status:'ready_for_backend', hue:280, mark:'▭'}
+];
+/* Base URL of the payment backend (server/server.js). The frontend here is a
+   static file and is not served by that backend, so this points at it directly.
+   No API keys or merchant secrets live here — only a URL. */
+const PAYMENT_API_BASE = 'http://localhost:3000';
+
+/* ================= HELPERS ================= */
+function uid(){
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+function formatIQD(n){
+  n = Math.round(n||0);
+  const sign = n<0 ? '-' : '';
+  const abs = Math.abs(n);
+  return sign + abs.toLocaleString('en-US') + ' د.ع';
+}
+/* Central amount parser: accepts Western digits, Arabic-Indic digits (٠-٩),
+   Persian digits (۰-۹), thousands separators (, or Arabic ٬/،) and spaces.
+   Returns a positive integer, or NaN if the input isn't a valid amount. */
+function parseIQDInput(value){
+  if(value===null || value===undefined) return NaN;
+  let s = String(value).trim();
+  if(s==='') return NaN;
+  const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+  const persian = '۰۱۲۳۴۵۶۷۸۹';
+  s = s.replace(/[٠-٩]/g, d => String(arabicIndic.indexOf(d)));
+  s = s.replace(/[۰-۹]/g, d => String(persian.indexOf(d)));
+  s = s.replace(/[,\s٫٬،]/g, '');
+  if(!/^\d+$/.test(s)) return NaN;
+  const n = parseInt(s, 10);
+  return Number.isFinite(n) ? n : NaN;
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function daysAgo(n){
+  const d = new Date();
+  d.setDate(d.getDate()-n);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function formatDateShort(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.getDate()+' '+MONTHS_AR[d.getMonth()];
+}
+function getCss(v){
+  return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+}
+/* MVP-only client identifier for the payment backend. This is NOT a real user
+   account/login — it's just a random id kept in localStorage so the backend
+   can associate a payment with "this browser". In production this must be
+   replaced by a real User Account / Subscription Database, otherwise a
+   subscription is lost whenever the user switches devices or clears browser data. */
+function getOrCreateClientId(){
+  const key = 'usfm_client_id';
+  let id;
+  try{ id = localStorage.getItem(key); }catch(e){ id = null; }
+  if(!id){
+    id = uid();
+    try{ localStorage.setItem(key, id); }catch(e){}
+  }
+  return id;
+}
+function emptyState(msg, btnLabel, onclickJs){
+  return '<div class="empty-state"><p>'+msg+'</p>'+(btnLabel?'<button class="btn-primary sm" onclick="'+onclickJs+'">'+btnLabel+'</button>':'')+'</div>';
+}
+
+/* ================= SEED DATA + STORAGE ================= */
+const STORAGE_KEY = 'usfm_state_v1';
+
+/* New/first-time users start on Free with a small, realistic dataset so the
+   Free limits (3 transactions, 1 goal) are never in conflict with the seed itself. */
+function seedData(){
+  return {
+    plan: 'pro',
+    subscriptionStatus: 'active',
+    subscriptionExpiresAt: null, /* permanent — full paid edition, never expires */
+    lastPaymentProvider: null,
+    transactions: [
+      {id:uid(), type:'income', category:'family', amount:250000, date:daysAgo(14), note:'مصروف الشهر'},
+      {id:uid(), type:'expense', category:'food', amount:25000, date:daysAgo(5), note:'عشاء مع الأصدقاء'},
+      {id:uid(), type:'expense', category:'transport', amount:5000, date:daysAgo(2), note:''}
+    ],
+    budgets: {food:70000, transport:20000, study:40000, internet:15000, housing:20000, entertainment:30000, clothing:45000, health:15000, misc:15000},
+    goals: [
+      {id:uid(), name:'شراء لابتوب', target:500000, saved:50000}
+    ]
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      /* Backward-compatible migration: older builds only had plan 'free'/'plus' and
+         no subscription fields at all. 'plus' was previously activatable for free via a
+         demo button which no longer exists — so without a real subscriptionExpiresAt we
+         cannot trust it as a paid subscription and must not silently grant Pro. */
+      if(parsed.plan === 'plus') parsed.plan = 'pro';
+      if(!parsed.plan) parsed.plan = 'pro';
+      if(parsed.subscriptionExpiresAt === undefined) parsed.subscriptionExpiresAt = null;
+      if(!parsed.subscriptionStatus) parsed.subscriptionStatus = 'active';
+      if(parsed.lastPaymentProvider === undefined) parsed.lastPaymentProvider = null;
+      /* Full paid edition: isPro() is hardcoded true regardless of these fields,
+         so no downgrade-to-free migration is needed or applied here. */
+      if(!Array.isArray(parsed.transactions)) parsed.transactions = [];
+      if(!Array.isArray(parsed.goals)) parsed.goals = [];
+      if(!parsed.budgets) parsed.budgets = {};
+      return parsed;
+    }
+  }catch(e){}
+  return seedData();
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+let state = loadState();
+
+/* ================= PLAN (FREE / PRO) =================
+   Free vs Pro gating only. There is no trial plan and no frontend button can grant Pro —
+   Pro is only ever set by activateProAfterVerifiedPayment(), which is meant to run after a
+   real backend confirms payment (see TODO block near the upgrade modal below). Existing
+   user data (transactions/goals) is NEVER deleted or trimmed when a user is/returns to Free;
+   Free only blocks *creating new* transactions/goals beyond the limit. */
+const FREE_TX_LIMIT = 3;
+const FREE_GOAL_LIMIT = 1;
+
+/* FULL PAID EDITION — this build is the version sold to customers, so every
+   feature is unlocked unconditionally. There is no Free tier, no subscription
+   clock, and no payment backend needed for this file to work at full power. */
+function isPro(){ return true; }
+
+function tryOpenAddTransaction(){
+  if(!isPro() && state.transactions.length>=FREE_TX_LIMIT){
+    toastPro('هذه الميزة متاحة في محفظتي Pro');
+    return;
+  }
+  openModal('transaction');
+}
+function tryOpenAddGoal(){
+  if(!isPro() && state.goals.length>=FREE_GOAL_LIMIT){
+    openUpgradeModal();
+    return;
+  }
+  openModal('addGoal');
+}
+
+/* Returns whole days remaining until subscriptionExpiresAt (0 if none/expired). */
+function getRemainingSubscriptionDays(){
+  if(!state.subscriptionExpiresAt) return 0;
+  const ms = new Date(state.subscriptionExpiresAt).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 86400000));
+}
+
+/* Run on every app load: downgrades an expired Pro subscription back to Free
+   without touching any stored data (transactions/goals/budgets stay intact). */
+function checkSubscriptionStatus(){
+  if(state.plan==='pro' && state.subscriptionExpiresAt){
+    const remaining = getRemainingSubscriptionDays();
+    if(remaining<=0 && new Date(state.subscriptionExpiresAt).getTime() < Date.now()){
+      state.plan = 'free';
+      state.subscriptionStatus = 'expired';
+      saveState();
+      return {justExpired:true};
+    }
+    state.subscriptionStatus = 'active';
+  }
+  return {justExpired:false};
+}
+
+function updatePlanBadge(){
+  const isP = isPro();
+  const label = isP ? 'Pro' : 'Free';
+  document.querySelectorAll('.plan-badge').forEach(badge=>{
+    badge.textContent = label;
+    badge.classList.toggle('pro', isP);
+    badge.classList.toggle('free', !isP);
+  });
+}
+function handlePlanBadgeClick(){
+  if(isPro()){
+    toast('هذه هي النسخة الكاملة من محفظتي — جميع الميزات مفعّلة بلا حدود');
+  } else {
+    openUpgradeModal();
+  }
+}
+let upgradeStep = 'select';
+let upgradeSelectedMethod = 'fib';
+function openUpgradeModal(){
+  upgradeStep = 'select';
+  upgradeSelectedMethod = 'fib';
+  openModal('upgrade');
+}
+
+/*
+  Payment Backend (implemented — see server/):
+  - POST /api/payments/create: startPaymentCheckout() below calls this to create
+    a pending payment record and get either a real checkoutUrl or a
+    "not_configured" message (per provider, depending on server/.env credentials).
+  - GET /api/payments/status/:paymentId: checkPaymentReturnFromUrl() below calls
+    this when the user returns with ?paymentId=... in the URL.
+  - POST /api/payments/webhook/:providerId: receives the provider's real
+    callback and marks the payment "paid" only after verifyWebhook() succeeds.
+  - Pro is only ever activated by activateProAfterVerifiedPayment(), and only
+    after the backend reports status "paid". No provider API keys or merchant
+    secrets exist anywhere in this frontend file.
+*/
+
+/* Internal only — never wired to a visible button. Meant to be called once the real
+   backend has verified a successful payment, via GET /api/payments/status/:paymentId
+   returning status:"paid". subscriptionExpiresAt is normally supplied by the backend
+   (set from the actual payment/durationDays); if it's missing for any reason, we fall
+   back to today + 30 days. */
+function activateProAfterVerifiedPayment(providerId, subscriptionExpiresAt){
+  let expires = subscriptionExpiresAt ? new Date(subscriptionExpiresAt) : null;
+  if(!expires || isNaN(expires.getTime())){
+    expires = new Date();
+    expires.setDate(expires.getDate() + 30);
+  }
+  state.plan = 'pro';
+  state.subscriptionStatus = 'active';
+  state.subscriptionExpiresAt = expires.toISOString();
+  state.lastPaymentProvider = providerId || null;
+  saveState();
+  refreshAll();
+  updatePlanBadge();
+}
+
+/* ================= CALCULATIONS ================= */
+function calc(){
+  const income = state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const balance = income - expense;
+  const savedTotal = state.goals.reduce((s,g)=>s+g.saved,0);
+  const savingsRate = income>0 ? Math.max(0, Math.round((savedTotal/income)*100)) : 0;
+
+  const spendByCat = {};
+  EXPENSE_CATS.forEach(c=>spendByCat[c.key]=0);
+  state.transactions.filter(t=>t.type==='expense').forEach(t=>{
+    spendByCat[t.category] = (spendByCat[t.category]||0) + t.amount;
+  });
+
+  let topCat=null, topAmt=-1;
+  Object.entries(spendByCat).forEach(([k,v])=>{ if(v>topAmt){topAmt=v; topCat=k;} });
+
+  const budgetUsage = {};
+  let totalBudget=0, totalBudgetedSpent=0;
+  EXPENSE_CATS.forEach(c=>{
+    const budget = state.budgets[c.key]||0;
+    const spent = spendByCat[c.key]||0;
+    const pct = budget>0 ? Math.round((spent/budget)*100) : 0;
+    budgetUsage[c.key] = {spent, budget, pct};
+    totalBudget += budget;
+    totalBudgetedSpent += spent;
+  });
+  const overallPct = totalBudget>0 ? Math.round((totalBudgetedSpent/totalBudget)*100) : 0;
+
+  return {income, expense, balance, savedTotal, savingsRate, spendByCat, topCat, topAmt, budgetUsage, overallPct};
+}
+
+function statusLine(c){
+  if(c.balance<0) return 'تجاوزت دخلك هذا الشهر';
+  if(c.overallPct>=100) return 'تجاوزت ميزانيتك الإجمالية';
+  if(c.overallPct>=70) return 'اقتربت من حد ميزانيتك';
+  return 'ضمن الحدود الآمنة';
+}
+
+function computeAllTips(c){
+  const tips = [];
+
+  if(c.balance < 0){
+    tips.push({level:'red', text:'تنبيه: مصروفك تجاوز دخلك بمقدار '+formatIQD(Math.abs(c.balance))+' هذا الشهر.'});
+  }
+
+  EXPENSE_CATS.forEach(cat=>{
+    const u = c.budgetUsage[cat.key];
+    if(u.budget>0 && u.pct>=100){
+      tips.push({level:'red', text:'تجاوزت ميزانية '+cat.label+' بمقدار '+formatIQD(u.spent-u.budget)+'.'});
+    } else if(u.budget>0 && u.pct>=80){
+      tips.push({level:'amber', text:'اقتربت من حد ميزانية '+cat.label+'، تبقى لك '+formatIQD(u.budget-u.spent)+' فقط.'});
+    }
+  });
+
+  const foodSpend = c.spendByCat['food']||0;
+  const foodBudgeted = c.budgetUsage['food'] && c.budgetUsage['food'].budget>0;
+  if(!foodBudgeted && c.expense>0 && (foodSpend/c.expense) >= 0.4){
+    tips.push({level:'amber', text:'مصروف الطعام والمطاعم مرتفع نسبياً، يشكّل '+Math.round(foodSpend/c.expense*100)+'٪ من مصروفك الكلي هذا الشهر.'});
+  }
+
+  if(state.transactions.length>0){
+    const lastTx = [...state.transactions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const diffDays = Math.floor((new Date(todayISO()+'T00:00:00') - new Date(lastTx.date+'T00:00:00'))/86400000);
+    if(diffDays>=5){
+      tips.push({level:'neutral', text:'لم تُضِف أي معاملة جديدة منذ '+diffDays+' أيام، حدّث بياناتك المالية لتبقى نصائحك دقيقة.'});
+    }
+  }
+
+  if(c.balance > 0 && state.goals.length>0){
+    const g = state.goals.find(g=>g.saved < g.target) || state.goals[0];
+    tips.push({level:'green', text:'لديك فائض جيد هذا الشهر، فكّر بإضافة جزء منه إلى هدف "'+g.name+'".'});
+  }
+
+  if(state.goals.length===0){
+    tips.push({level:'neutral', text:'لم تنشئ أي هدف ادخار بعد، ابدأ بهدف بسيط اليوم.'});
+  }
+
+  if(tips.length===0){
+    tips.push({level:'green', text:'وضعك المالي مستقر هذا الشهر، استمر بنفس النهج.'});
+  }
+  return tips;
+}
+function computeAdvice(c){
+  return computeAllTips(c)[0];
+}
+
+/* ================= NAVIGATION ================= */
+function buildNav(){
+  const bn = document.getElementById('bottomNav');
+  const sn = document.getElementById('sideNav');
+  bn.innerHTML = NAV_ITEMS.map(n=>'<button class="bn-item" data-page="'+n.page+'">'+icon(n.icon)+'<span>'+n.label+'</span></button>').join('');
+  sn.innerHTML = NAV_ITEMS.map(n=>'<button class="side-link" data-page="'+n.page+'">'+icon(n.icon)+'<span>'+n.label+'</span></button>').join('');
+  document.querySelectorAll('.bn-item,.side-link').forEach(btn=>{
+    btn.addEventListener('click', ()=>navigateTo(btn.dataset.page));
+  });
+}
+function navigateTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.bn-item,.side-link').forEach(b=>{
+    b.classList.toggle('active', b.dataset.page===page);
+  });
+  window.scrollTo(0,0);
+  renderPage(page);
+}
+function renderPage(page){
+  if(page==='dashboard') renderDashboard();
+  else if(page==='transactions') renderTransactions();
+  else if(page==='budget') renderBudget();
+  else if(page==='analytics') renderAnalytics();
+  else if(page==='goals') renderGoals();
+}
+function refreshAll(){
+  const activeEl = document.querySelector('.page.active');
+  if(!activeEl) return;
+  renderPage(activeEl.id.replace('page-',''));
+}
+
+/* ================= DASHBOARD ================= */
+let dashboardFirstLoad = true;
+function setRing(pct, color){
+  const el = document.getElementById('ringProgress');
+  requestAnimationFrame(()=>{
+    el.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  });
+}
+function animateNumber(el, to, duration){
+  duration = duration || 900;
+  const startTime = performance.now();
+  function step(now){
+    const p = Math.min(1, (now-startTime)/duration);
+    const eased = 1 - Math.pow(1-p, 3);
+    const val = Math.round(0 + to*eased);
+    el.textContent = formatIQD(val);
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = formatIQD(to);
+  }
+  requestAnimationFrame(step);
+}
+function renderDashboard(){
+  const c = calc();
+  const tips = computeAllTips(c);
+  const advice = tips[0];
+
+  document.getElementById('statusLine').textContent = statusLine(c);
+  document.getElementById('miniIncome').textContent = formatIQD(c.income);
+  document.getElementById('miniExpense').textContent = formatIQD(c.expense);
+  document.getElementById('statIncome').textContent = formatIQD(c.income);
+  document.getElementById('statExpense').textContent = formatIQD(c.expense);
+  document.getElementById('statSaved').textContent = formatIQD(c.savedTotal);
+  document.getElementById('statBudgetUsage').textContent = c.overallPct + '٪';
+
+  const topCat = c.topCat && c.topAmt>0 ? findCat('expense', c.topCat) : null;
+  document.getElementById('statTopCatAmt').textContent = topCat ? formatIQD(c.topAmt) : '—';
+  document.getElementById('statTopCat').textContent = topCat ? topCat.label : 'لا يوجد مصروف بعد';
+
+  document.getElementById('statSavings').textContent = c.savingsRate + '٪';
+  document.getElementById('statSavingsNote').textContent = c.savingsRate>100 ? 'يشمل مدخرات متراكمة' : '';
+
+  const adviceCard = document.getElementById('adviceCard');
+  adviceCard.className = 'advice-card advice-' + advice.level;
+  document.getElementById('adviceIcon').innerHTML = icon(advice.level==='green' ? 'spark' : 'alert');
+  document.getElementById('adviceText').textContent = advice.text;
+  renderExtraTips(tips);
+
+  const pct = Math.min(100, c.overallPct);
+  const color = pct>=100 ? getCss('--red') : (pct>=70 ? getCss('--amber') : getCss('--teal'));
+  setRing(pct, color);
+
+  const balEl = document.getElementById('balanceValue');
+  if(dashboardFirstLoad){
+    animateNumber(balEl, c.balance);
+    dashboardFirstLoad = false;
+  } else {
+    balEl.textContent = formatIQD(c.balance);
+  }
+
+  renderGoalsMini();
+}
+function renderGoalsMini(){
+  const wrap = document.getElementById('goalsMini');
+  if(state.goals.length===0){
+    wrap.innerHTML = emptyState('لا توجد أهداف ادخار بعد.', 'إنشاء هدف جديد', "tryOpenAddGoal()");
+    return;
+  }
+  const top = state.goals.slice(0,2);
+  wrap.innerHTML = top.map(g=>{
+    const rawPct = g.target>0 ? Math.round((g.saved/g.target)*100) : 0;
+    const pct = Math.min(100, rawPct);
+    return '<div class="goal-mini-card"><div class="goal-mini-top"><span>'+g.name+'</span><span>'+rawPct+'٪</span></div>'
+      + '<div class="goal-bar-track sm"><div class="goal-bar-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join('');
+}
+function renderExtraTips(tips){
+  const wrap = document.getElementById('extraTipsWrap');
+  const rest = tips.slice(1);
+  if(rest.length===0){ wrap.innerHTML=''; return; }
+  if(!isPro()){
+    wrap.innerHTML = '<div class="locked-tip">'+icon('lock')
+      + '<span>يوجد '+rest.length+' '+(rest.length===1?'نصيحة ذكية إضافية':'نصائح ذكية إضافية')+' مبنية على أرقامك — متاحة في محفظتي Pro</span>'
+      + '<button onclick="openUpgradeModal()">الترقية إلى Pro</button></div>';
+    return;
+  }
+  wrap.innerHTML = rest.map(t=>'<div class="advice-card advice-'+t.level+' extra-tip"><div class="advice-icon">'
+    + icon(t.level==='green' ? 'spark' : 'alert') + '</div><div class="advice-text">'+t.text+'</div></div>').join('');
+}
+
+/* ================= TRANSACTIONS ================= */
+let txFilter = 'all';
+function renderTransactions(){
+  const chips = document.querySelectorAll('#filterChips .chip');
+  chips.forEach(c=>c.classList.toggle('active', c.dataset.filter===txFilter));
+
+  let items = [...state.transactions].sort((a,b)=> b.date.localeCompare(a.date));
+  if(txFilter!=='all') items = items.filter(t=>t.type===txFilter);
+
+  const list = document.getElementById('transactionsList');
+  if(items.length===0){
+    list.innerHTML = emptyState('لا توجد معاملات ضمن هذا التصنيف بعد.', 'إضافة معاملة', "tryOpenAddTransaction()");
+    return;
+  }
+  list.innerHTML = items.map(t=>{
+    const cat = findCat(t.type, t.category);
+    const sign = t.type==='income' ? '+' : '-';
+    const cls = t.type==='income' ? 'amt-in' : 'amt-out';
+    const catAttr = t.type==='expense' ? ' data-cat="'+t.category+'"' : '';
+    return '<div class="t-row">'
+      + '<div class="t-cat"><span class="cat-ic '+t.type+'"'+catAttr+'>'+icon(cat.icon)+'</span><span>'+cat.label+'</span></div>'
+      + '<div class="t-amt num '+cls+'">'+sign+formatIQD(t.amount)+'</div>'
+      + '<div><span class="t-date">'+formatDateShort(t.date)+'</span></div>'
+      + '<div class="t-note">'+(t.note ? t.note : '—')+'</div>'
+      + '<div class="t-actions">'
+        + '<button class="icon-btn" onclick="openModal(\'transaction\',\''+t.id+'\')">'+icon('edit')+'</button>'
+        + '<button class="icon-btn danger" onclick="openModal(\'confirmDelete\',\''+t.id+'\')">'+icon('trash')+'</button>'
+      + '</div>'
+    + '</div>';
+  }).join('');
+}
+
+/* ================= BUDGET ================= */
+function budgetStatusText(u){
+  if(u.budget<=0) return 'لم يتم تحديد ميزانية لهذه الفئة بعد.';
+  if(u.pct>=100) return 'تجاوزت الميزانية المخصصة لهذه الفئة بمقدار '+formatIQD(u.spent-u.budget)+'.';
+  if(u.pct>=80) return 'اقتربت من حد الميزانية، تبقى لك '+formatIQD(u.budget-u.spent)+' فقط.';
+  return 'ضمن الحدود الآمنة، تبقى لك '+formatIQD(u.budget-u.spent)+'.';
+}
+function renderBudget(){
+  const c = calc();
+  const list = document.getElementById('budgetList');
+  const banner = document.getElementById('budgetBanner');
+  banner.innerHTML = isPro() ? '' : (
+    '<div class="budget-preview-banner"><span>وضع المعاينة فقط — قم بالترقية إلى Pro لتعديل حدود الميزانية.</span>'
+    + '<button class="btn-primary sm" onclick="openUpgradeModal()">الترقية إلى Pro</button></div>'
+  );
+  list.innerHTML = EXPENSE_CATS.map(cat=>{
+    const u = c.budgetUsage[cat.key];
+    const pct = Math.min(100, u.pct);
+    const level = u.pct>=100 ? 'red' : (u.pct>=80 ? 'amber' : 'teal');
+    const statusClass = u.pct>=100 ? 'red' : (u.pct>=80 ? 'amber' : '');
+    const actionBtn = isPro()
+      ? '<button class="icon-btn" onclick="openModal(\'editBudget\',\''+cat.key+'\')">'+icon('edit')+'</button>'
+      : '<button class="icon-btn" style="opacity:.45" onclick="toastPro(\'هذه الميزة متاحة في محفظتي Pro\')" title="متاح في Pro">'+icon('lock')+'</button>';
+    return '<div class="budget-card">'
+      + '<div class="budget-top"><div class="budget-cat"><span class="cat-ic expense" data-cat="'+cat.key+'">'+icon(cat.icon)+'</span><span>'+cat.label+'</span></div>'
+        + actionBtn + '</div>'
+      + '<div class="budget-bar-track"><div class="budget-bar-fill '+level+'" style="width:'+pct+'%"></div></div>'
+      + '<div class="budget-bottom"><span class="num">'+formatIQD(u.spent)+' من '+formatIQD(u.budget)+'</span><span class="pct-badge '+level+'">'+u.pct+'٪</span></div>'
+      + '<div class="budget-status-text '+statusClass+'">'+budgetStatusText(u)+'</div>'
+    + '</div>';
+  }).join('');
+}
+
+/* ================= ANALYTICS ================= */
+function weeklyBuckets(){
+  const now = new Date();
+  const buckets = [0,0,0,0];
+  state.transactions.filter(t=>t.type==='expense').forEach(t=>{
+    const d = new Date(t.date+'T00:00:00');
+    const diffDays = Math.floor((now - d)/86400000);
+    let idx = -1;
+    if(diffDays<=6) idx=0;
+    else if(diffDays<=13) idx=1;
+    else if(diffDays<=20) idx=2;
+    else if(diffDays<=30) idx=3;
+    if(idx>=0) buckets[idx]+=t.amount;
+  });
+  return buckets;
+}
+function renderAnalytics(){
+  const c = calc();
+  const wrap = document.getElementById('analyticsContent');
+
+  if(!isPro()){
+    const topCat = c.topCat && c.topAmt>0 ? findCat('expense', c.topCat) : null;
+    wrap.innerHTML = ''
+      + '<div class="analytics-card">'
+        + '<h3>نظرة سريعة</h3>'
+        + '<div class="free-preview-row"><span>إجمالي المصروف</span><span class="num">'+formatIQD(c.expense)+'</span></div>'
+        + '<div class="free-preview-row"><span>أعلى فئة صرف</span><span class="num">'+(topCat ? topCat.label+' — '+formatIQD(c.topAmt) : '—')+'</span></div>'
+        + '<div class="free-preview-row"><span>نسبة الادخار</span><span class="num">'+c.savingsRate+'٪</span></div>'
+      + '</div>'
+      + '<div class="analytics-card locked-card">'
+        + '<div class="lock-icon">'+icon('lock')+'</div>'
+        + '<h3>تحليلات كاملة</h3>'
+        + '<p>افتح توزيع المصروف الكامل حسب الفئة، المقارنة الأسبوعية، أعلى 3 فئات صرف، ونصائح ذكية مبنية على أرقامك — مع محفظتي Pro.</p>'
+        + '<button class="btn-primary sm" onclick="openUpgradeModal()">الترقية إلى Pro</button>'
+      + '</div>';
+    return;
+  }
+
+  const entries = Object.entries(c.spendByCat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const top = entries.slice(0,4);
+  const otherSum = entries.slice(4).reduce((s,[,v])=>s+v,0);
+  const segments = [...top];
+  if(otherSum>0) segments.push(['other', otherSum]);
+  const total = c.expense || 1;
+  const palette = ['#6D4FD6','#FF8A5C','#3FA671','#EFC24C','#C9C6D0'];
+  const R = 80, C2 = 2*Math.PI*R;
+  let offset = 0;
+  let donutSvgInner;
+  if(segments.length===0){
+    donutSvgInner = '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#F1EBFC" stroke-width="26"></circle>';
+  } else {
+    donutSvgInner = segments.map(([key,val],i)=>{
+      const frac = val/total;
+      const len = frac*C2;
+      const seg = '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="26" stroke-dasharray="'+len+' '+(C2-len)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 100 100)"></circle>';
+      offset += len;
+      return seg;
+    }).join('');
+  }
+  const legendHtml = segments.length===0
+    ? '<div class="empty-state"><p>لا توجد مصاريف مسجلة بعد لعرض التحليلات.</p></div>'
+    : segments.map(([key,val],i)=>{
+        const label = key==='other' ? 'أخرى' : findCat('expense',key).label;
+        const pct = Math.round(val/total*100);
+        return '<div class="legend-row"><span class="legend-dot" style="background:'+palette[i%palette.length]+'"></span>'
+          + '<span class="legend-label">'+label+'</span><span class="legend-amt num">'+formatIQD(val)+'</span>'
+          + '<span class="legend-pct">'+pct+'٪</span></div>';
+      }).join('');
+
+  const buckets = weeklyBuckets();
+  const max = Math.max(...buckets, 1);
+  const labels = ['هذا الأسبوع','الأسبوع الماضي','قبل أسبوعين','قبل ٣ أسابيع'];
+  const order = [3,2,1,0];
+  const barsHtml = order.map(i=>{
+    const h = Math.max(4, Math.round((buckets[i]/max)*100));
+    return '<div class="bar-col"><div class="bar-value num">'+formatIQD(buckets[i])+'</div>'
+      + '<div class="bar-track"><div class="bar-fill" style="height:'+h+'%"></div></div>'
+      + '<div class="bar-label">'+labels[i]+'</div></div>';
+  }).join('');
+
+  const top3 = entries.slice(0,3);
+  const top3Html = top3.length===0
+    ? '<div class="empty-state"><p>لا توجد بيانات كافية بعد.</p></div>'
+    : top3.map(([key,val],i)=>{
+        const label = findCat('expense',key).label;
+        return '<div class="top3-row"><span class="top3-rank">'+(i+1)+'</span><span class="top3-label">'+label+'</span><span class="top3-amt num">'+formatIQD(val)+'</span></div>';
+      }).join('');
+
+  const tips = computeAllTips(c);
+  const tipsHtml = tips.map(t=>'<div class="advice-card advice-'+t.level+' extra-tip"><div class="advice-icon">'
+    + icon(t.level==='green' ? 'spark' : 'alert') + '</div><div class="advice-text">'+t.text+'</div></div>').join('');
+
+  wrap.innerHTML = ''
+    + '<div class="analytics-card"><h3>توزيع المصروف حسب الفئة</h3>'
+      + '<div class="donut-wrap"><svg viewBox="0 0 200 200" class="donut-svg">'+donutSvgInner+'</svg>'
+        + '<div class="donut-center"><div class="donut-total-label">إجمالي المصروف</div><div class="donut-total-value num">'+formatIQD(c.expense)+'</div></div></div>'
+      + '<div class="legend">'+legendHtml+'</div></div>'
+    + '<div class="analytics-card"><h3>الاتجاه الأسبوعي للمصروف</h3><div class="bar-chart">'+barsHtml+'</div></div>'
+    + '<div class="analytics-card"><h3>أعلى 3 فئات صرف</h3>'+top3Html+'</div>'
+    + '<div class="analytics-card"><h3>نصائح بناءً على الأرقام</h3>'+tipsHtml+'</div>';
+}
+
+/* ================= GOALS ================= */
+function renderGoals(){
+  const wrap = document.getElementById('goalsList');
+  if(state.goals.length===0){
+    wrap.innerHTML = emptyState('لم تنشئ أي هدف ادخار بعد.', 'إنشاء هدف جديد', "tryOpenAddGoal()");
+    return;
+  }
+  wrap.innerHTML = state.goals.map(g=>{
+    const rawPct = g.target>0 ? Math.round((g.saved/g.target)*100) : 0;
+    const pct = Math.min(100, rawPct);
+    const done = g.saved >= g.target;
+    return '<div class="goal-card" data-id="'+g.id+'">'
+      + '<div class="goal-top"><span class="goal-name">'+g.name+'</span>'
+        + (done ? '<span class="goal-done-badge">'+icon('check')+' تم الإنجاز</span>' : '')
+      + '</div>'
+      + '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:'+pct+'%"></div></div>'
+      + '<div class="goal-bottom"><span class="num">'+formatIQD(g.saved)+' من '+formatIQD(g.target)+'</span><span class="pct-badge teal">'+rawPct+'٪</span></div>'
+      + (rawPct>100 ? '<div class="goal-over-note">يشمل مدخرات متراكمة</div>' : '')
+      + '<button class="btn-secondary full sm" onclick="openModal(\'addToGoal\',\''+g.id+'\')">إضافة مبلغ</button>'
+    + '</div>';
+  }).join('');
+}
+function celebrate(el){
+  const colors = ['#6D4FD6','#3FA671','#EFC24C','#FF8A5C'];
+  const rect = el.getBoundingClientRect();
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.className = 'confetti-piece';
+    s.style.background = colors[i%colors.length];
+    s.style.left = (rect.left + rect.width/2) + 'px';
+    s.style.top = (rect.top + 24) + 'px';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 45 + Math.random()*70;
+    s.style.setProperty('--dx', Math.cos(angle)*dist + 'px');
+    s.style.setProperty('--dy', (Math.sin(angle)*dist - 35) + 'px');
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 950);
+  }
+  toast('تهانينا! حققت هدفك بالكامل');
+}
+
+/* ================= MODAL ================= */
+function featureRow(label){
+  return '<div class="feature-row">'+icon('check')+'<span>'+label+'</span></div>';
+}
+function payMethodBtn(provider, selected){
+  const cls = 'pay-method' + (selected ? ' selected' : '');
+  return '<button type="button" class="'+cls+'" data-method="'+provider.id+'">'
+    + '<span class="pay-mark" style="background:oklch(55% 0.14 '+provider.hue+')">'+provider.mark+'</span>'
+    + '<span>'+provider.name+'</span>'
+    + '<span class="method-tag">جاهز للربط</span>'
+    + '</button>';
+}
+function modalTemplate(type, id){
+  if(type==='transaction'){
+    const editing = id ? state.transactions.find(t=>t.id===id) : null;
+    const ttype = editing ? editing.type : 'expense';
+    return '<div class="modal-head"><h3>'+(editing?'تعديل معاملة':'إضافة معاملة')+'</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<form id="txForm">'
+        + '<div class="type-toggle">'
+          + '<button type="button" class="toggle-btn '+(ttype==='expense'?'active':'')+'" data-type="expense">مصروف</button>'
+          + '<button type="button" class="toggle-btn '+(ttype==='income'?'active':'')+'" data-type="income">دخل</button>'
+        + '</div>'
+        + '<label class="field"><span>المبلغ (د.ع)</span><input type="text" inputmode="decimal" id="txAmount" value="'+(editing?editing.amount:'')+'" placeholder="مثال: 25,000 أو ٢٥٠٠٠" required></label>'
+        + '<label class="field"><span>الفئة</span><select id="txCategory" required></select></label>'
+        + '<label class="field"><span>التاريخ</span><input type="date" id="txDate" value="'+(editing?editing.date:todayISO())+'" required></label>'
+        + '<label class="field"><span>ملاحظة (اختياري)</span><input type="text" id="txNote" value="'+(editing?(editing.note||''):'')+'" placeholder="مثال: عشاء مع الأصدقاء"></label>'
+        + '<div class="form-error" id="txError"></div>'
+        + '<button type="submit" class="btn-primary full">'+(editing?'حفظ التعديل':'إضافة المعاملة')+'</button>'
+      + '</form>';
+  }
+  if(type==='addGoal'){
+    return '<div class="modal-head"><h3>هدف ادخار جديد</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<form id="goalForm">'
+        + '<label class="field"><span>اسم الهدف</span><input type="text" id="goalName" required placeholder="مثال: شراء لابتوب"></label>'
+        + '<label class="field"><span>المبلغ المستهدف (د.ع)</span><input type="text" inputmode="decimal" id="goalTarget" required placeholder="مثال: 500,000 أو ٥٠٠٠٠٠"></label>'
+        + '<div class="form-error" id="goalError"></div>'
+        + '<button type="submit" class="btn-primary full">إنشاء الهدف</button>'
+      + '</form>';
+  }
+  if(type==='addToGoal'){
+    const g = state.goals.find(x=>x.id===id);
+    const rawPct = g.target>0 ? Math.round((g.saved/g.target)*100) : 0;
+    const remaining = Math.max(0, g.target - g.saved);
+    return '<div class="modal-head"><h3>إضافة مبلغ إلى: '+g.name+'</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<div class="goal-progress-box">'
+        + '<div class="goal-progress-row"><span>المبلغ الحالي</span><b class="num">'+formatIQD(g.saved)+'</b></div>'
+        + '<div class="goal-progress-row"><span>المبلغ المتبقي</span><b class="num">'+formatIQD(remaining)+'</b></div>'
+        + '<div class="goal-progress-row"><span>نسبة التقدم</span><b class="num">'+rawPct+'٪</b></div>'
+      + '</div>'
+      + '<form id="addToGoalForm">'
+        + '<label class="field"><span>المبلغ (د.ع)</span><input type="text" inputmode="decimal" id="addAmount" required placeholder="مثال: 25,000 أو ٢٥٠٠٠"></label>'
+        + '<div class="form-error" id="addToGoalError"></div>'
+        + '<button type="submit" class="btn-primary full">إضافة المبلغ</button>'
+      + '</form>';
+  }
+  if(type==='editBudget'){
+    const cat = EXPENSE_CATS.find(c=>c.key===id);
+    const current = state.budgets[id]||0;
+    return '<div class="modal-head"><h3>ميزانية: '+cat.label+'</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<form id="budgetForm">'
+        + '<label class="field"><span>الميزانية الشهرية (د.ع)</span><input type="text" inputmode="decimal" id="budgetAmount" value="'+current+'" required></label>'
+        + '<div class="form-error" id="budgetError"></div>'
+        + '<button type="submit" class="btn-primary full">حفظ</button>'
+      + '</form>';
+  }
+  if(type==='confirmDelete'){
+    return '<div class="modal-head"><h3>حذف المعاملة</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<p class="confirm-text">هل تريد حذف هذه المعاملة؟ لا يمكن التراجع عن هذا الإجراء.</p>'
+      + '<div class="confirm-actions"><button class="btn-secondary" onclick="closeModal()">إلغاء</button><button class="btn-danger" id="confirmDeleteBtn">حذف</button></div>';
+  }
+  if(type==='upgrade'){
+    if(upgradeStep==='review'){
+      const provider = paymentProviders.find(p=>p.id===upgradeSelectedMethod) || paymentProviders[0];
+      return '<div class="modal-head"><h3>مراجعة الاشتراك</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+        + '<button type="button" class="review-back" onclick="backToUpgradeSelect()">‹ رجوع</button>'
+        + '<div class="review-box">'
+          + '<div class="review-row"><span>الخطة</span><b>محفظتي Pro</b></div>'
+          + '<div class="review-row"><span>السعر</span><b class="num">5,000 د.ع / شهر</b></div>'
+          + '<div class="review-row"><span>طريقة الدفع</span><b>'+provider.name+'</b></div>'
+          + '<div class="review-row"><span>مدة التفعيل</span><b>30 يوم</b></div>'
+        + '</div>'
+        + '<p class="upgrade-note">سيتم تفعيل الحساب تلقائياً بعد نجاح الدفع.</p>'
+        + '<div id="paymentStatusArea"></div>'
+        + '<button type="button" class="btn-primary full" id="payContinueBtn" onclick="startPaymentCheckout()">متابعة الدفع</button>';
+    }
+    return '<div class="modal-head"><h3>اشترك في محفظتي Pro</h3><button class="icon-btn" onclick="closeModal()">'+icon('close')+'</button></div>'
+      + '<div class="price-row"><span class="price-value num">5,000 د.ع</span><span class="price-period">/ شهر</span></div>'
+      + '<div class="feature-list">'
+        + featureRow('معاملات غير محدودة')
+        + featureRow('أهداف ادخار متعددة')
+        + featureRow('تحليلات كاملة')
+        + featureRow('نصائح ذكية كاملة')
+        + featureRow('ميزانية قابلة للتعديل')
+      + '</div>'
+      + '<div class="pay-methods-label">اختر طريقة الدفع</div>'
+      + '<div class="pay-methods" id="payMethods">'
+        + paymentProviders.map(p=>payMethodBtn(p, p.id===upgradeSelectedMethod)).join('')
+      + '</div>'
+      + '<button type="button" class="btn-primary full" onclick="goToUpgradeReview()">متابعة</button>'
+      + '<p class="upgrade-note">الدفع الحقيقي يحتاج ربط Backend وحساب تاجر — هذه الشاشة جاهزة للربط لاحقاً.</p>';
+  }
+  return '';
+}
+function openModal(type, id){
+  document.getElementById('modalBox').innerHTML = modalTemplate(type, id);
+  document.getElementById('modalOverlay').classList.add('show');
+  attachModalEvents(type, id);
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+function goToUpgradeReview(){
+  upgradeStep = 'review';
+  openModal('upgrade');
+}
+function backToUpgradeSelect(){
+  upgradeStep = 'select';
+  openModal('upgrade');
+}
+/* Talks to the real payment backend (server/server.js). This function NEVER
+   activates Pro itself — it only creates a pending payment record and either
+   shows a "not configured" message or a link to the provider's real checkout
+   page. Pro is only ever granted later by activateProAfterVerifiedPayment(),
+   which runs after the backend confirms the payment was actually paid. */
+async function startPaymentCheckout(){
+  const provider = paymentProviders.find(p=>p.id===upgradeSelectedMethod) || paymentProviders[0];
+  const btn = document.getElementById('payContinueBtn');
+  const statusArea = document.getElementById('paymentStatusArea');
+  if(!provider){
+    toast('يرجى اختيار طريقة الدفع');
+    return;
+  }
+  if(statusArea) statusArea.innerHTML = '';
+  if(btn){ btn.disabled = true; btn.textContent = 'جارٍ التحقق...'; }
+
+  try{
+    const clientId = getOrCreateClientId();
+    const res = await fetch(PAYMENT_API_BASE + '/api/payments/create', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        providerId: provider.id,
+        plan: 'pro',
+        amount: 5000,
+        currency: 'IQD',
+        durationDays: 30,
+        clientId
+      })
+    });
+    const data = await res.json();
+
+    if(!data || !data.ok){
+      if(statusArea) statusArea.innerHTML = '<p class="upgrade-note">تعذّر إنشاء عملية الدفع. حاول لاحقاً.</p>';
+      if(btn){ btn.disabled = false; btn.textContent = 'متابعة الدفع'; }
+      return;
+    }
+
+    if(data.paymentMode === 'not_configured'){
+      if(statusArea){
+        statusArea.innerHTML = '<p class="upgrade-note">طريقة الدفع مختارة وجاهزة للربط، لكنها تحتاج حساب تاجر ومفاتيح API قبل التشغيل الحقيقي.</p>';
+      }
+      if(btn){ btn.disabled = false; btn.textContent = 'متابعة الدفع'; }
+      return;
+    }
+
+    if(data.checkoutUrl){
+      if(btn) btn.style.display = 'none';
+      if(statusArea){
+        statusArea.innerHTML = '<button type="button" class="btn-primary full" id="goToPaymentBtn">الانتقال إلى الدفع</button>';
+        document.getElementById('goToPaymentBtn').addEventListener('click', function(){
+          window.location.href = data.checkoutUrl;
+        });
+      }
+      return;
+    }
+
+    if(statusArea) statusArea.innerHTML = '<p class="upgrade-note">'+(data.message || 'تعذّر بدء عملية الدفع.')+'</p>';
+    if(btn){ btn.disabled = false; btn.textContent = 'متابعة الدفع'; }
+  }catch(e){
+    if(statusArea) statusArea.innerHTML = '<p class="upgrade-note">تعذّر الاتصال بخادم الدفع. تأكد من تشغيل الـ Backend.</p>';
+    if(btn){ btn.disabled = false; btn.textContent = 'متابعة الدفع'; }
+  }
+}
+function attachModalEvents(type, id){
+  if(type==='transaction'){
+    const editing = id ? state.transactions.find(t=>t.id===id) : null;
+    let currentType = editing ? editing.type : 'expense';
+    const toggleBtns = document.querySelectorAll('.toggle-btn');
+    function fillCategories(){
+      const sel = document.getElementById('txCategory');
+      const list = currentType==='income' ? INCOME_CATS : EXPENSE_CATS;
+      sel.innerHTML = list.map(c=>'<option value="'+c.key+'">'+c.label+'</option>').join('');
+      if(editing && editing.type===currentType) sel.value = editing.category;
+    }
+    toggleBtns.forEach(b=>b.addEventListener('click', ()=>{
+      toggleBtns.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      currentType = b.dataset.type;
+      fillCategories();
+    }));
+    fillCategories();
+    document.getElementById('txForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!editing && !isPro() && state.transactions.length>=FREE_TX_LIMIT){
+        closeModal();
+        toastPro('هذه الميزة متاحة في محفظتي Pro');
+        return;
+      }
+      const amount = parseIQDInput(document.getElementById('txAmount').value);
+      const category = document.getElementById('txCategory').value;
+      const date = document.getElementById('txDate').value;
+      const note = document.getElementById('txNote').value.trim();
+      if(!amount || isNaN(amount) || amount<=0){
+        document.getElementById('txError').textContent = 'يرجى إدخال مبلغ صحيح أكبر من صفر.';
+        return;
+      }
+      if(editing){
+        editing.type=currentType; editing.amount=amount; editing.category=category; editing.date=date; editing.note=note;
+        toast('تم حفظ التعديل');
+      } else {
+        state.transactions.unshift({id:uid(), type:currentType, amount:amount, category:category, date:date, note:note});
+        toast('تمت إضافة المعاملة');
+      }
+      saveState();
+      closeModal();
+      refreshAll();
+    });
+  }
+  else if(type==='addGoal'){
+    document.getElementById('goalForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!isPro() && state.goals.length>=FREE_GOAL_LIMIT){
+        closeModal();
+        openUpgradeModal();
+        return;
+      }
+      const name = document.getElementById('goalName').value.trim();
+      const target = parseIQDInput(document.getElementById('goalTarget').value);
+      if(!name || !target || isNaN(target) || target<=0){
+        document.getElementById('goalError').textContent = 'يرجى إدخال اسم ومبلغ صحيحين.';
+        return;
+      }
+      state.goals.push({id:uid(), name:name, target:target, saved:0});
+      saveState();
+      toast('تم إنشاء الهدف');
+      closeModal();
+      refreshAll();
+    });
+  }
+  else if(type==='addToGoal'){
+    document.getElementById('addToGoalForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const amt = parseIQDInput(document.getElementById('addAmount').value);
+      if(!amt || isNaN(amt) || amt<=0){
+        document.getElementById('addToGoalError').textContent = 'يرجى إدخال مبلغ صحيح أكبر من صفر.';
+        return;
+      }
+      const g = state.goals.find(x=>x.id===id);
+      if(!g){
+        document.getElementById('addToGoalError').textContent = 'تعذر إيجاد هذا الهدف.';
+        return;
+      }
+      const wasComplete = g.saved >= g.target;
+      g.saved += amt;
+      saveState();
+      toast('تمت إضافة المبلغ إلى الهدف');
+      closeModal();
+      refreshAll();
+      if(!wasComplete && g.saved >= g.target){
+        setTimeout(function(){
+          const cardEl = document.querySelector('.goal-card[data-id="'+g.id+'"]');
+          if(cardEl) celebrate(cardEl);
+        }, 300);
+      }
+    });
+  }
+  else if(type==='editBudget'){
+    document.getElementById('budgetForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!isPro()){
+        closeModal();
+        toastPro('هذه الميزة متاحة في محفظتي Pro');
+        return;
+      }
+      const val = parseIQDInput(document.getElementById('budgetAmount').value);
+      if(isNaN(val) || val<0){
+        document.getElementById('budgetError').textContent = 'يرجى إدخال رقم صحيح.';
+        return;
+      }
+      state.budgets[id] = val;
+      saveState();
+      toast('تم تحديث الميزانية');
+      closeModal();
+      refreshAll();
+    });
+  }
+  else if(type==='confirmDelete'){
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function(){
+      state.transactions = state.transactions.filter(t=>t.id!==id);
+      saveState();
+      toast('تم حذف المعاملة');
+      closeModal();
+      refreshAll();
+    });
+  }
+  else if(type==='upgrade'){
+    document.querySelectorAll('#payMethods .pay-method').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        upgradeSelectedMethod = btn.dataset.method;
+        document.querySelectorAll('#payMethods .pay-method').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+  }
+}
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if(e.target.id==='modalOverlay') closeModal();
+});
+
+/* ================= TOAST ================= */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.onclick = null;
+  t.style.cursor = 'default';
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function toastPro(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.cursor = 'pointer';
+  t.onclick = function(){ t.classList.remove('show'); openUpgradeModal(); };
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.classList.remove('show'); t.onclick=null; t.style.cursor='default'; }, 3200);
+}
+
+/* ================= INIT ================= */
+/* Runs on page load when the URL contains ?paymentId=... (i.e. the user was
+   redirected back from a real provider checkout page). Asks the backend for
+   the authoritative status of that payment. Pro is only activated if the
+   backend reports status:"paid" AND activatePro:true — never based on the
+   presence of the paymentId param alone. */
+async function checkPaymentReturnFromUrl(){
+  const params = new URLSearchParams(window.location.search);
+  const paymentId = params.get('paymentId');
+  if(!paymentId) return;
+
+  try{
+    const res = await fetch(PAYMENT_API_BASE + '/api/payments/status/' + encodeURIComponent(paymentId));
+    const data = await res.json();
+    if(data && data.ok){
+      if(data.status === 'paid' && data.activatePro){
+        activateProAfterVerifiedPayment(data.providerId, data.subscriptionExpiresAt);
+        toast('تم تفعيل اشتراك محفظتي Pro بنجاح');
+      }else if(data.status === 'pending'){
+        toast('عملية الدفع قيد المعالجة.');
+      }else if(data.status === 'failed'){
+        toast('لم تكتمل عملية الدفع.');
+      }
+    }
+  }catch(e){
+    // Backend unreachable — fail silently so the app still loads normally.
+  }
+
+  // Remove paymentId from the URL so refreshing/revisiting doesn't re-trigger this check.
+  params.delete('paymentId');
+  const newSearch = params.toString();
+  const newUrl = window.location.pathname + (newSearch ? '?'+newSearch : '') + window.location.hash;
+  window.history.replaceState({}, '', newUrl);
+}
+function setGreetingAndDate(){
+  const h = new Date().getHours();
+  document.getElementById('greeting').textContent = h<12 ? 'صباح الخير' : 'مساء الخير';
+  const d = new Date();
+  document.getElementById('todayDate').textContent = DAYS_AR[d.getDay()]+'، '+d.getDate()+' '+MONTHS_AR[d.getMonth()];
+}
+function init(){
+  const subCheck = checkSubscriptionStatus();
+  buildNav();
+  document.getElementById('fabBtn').innerHTML = icon('plus');
+  document.getElementById('fabBtn').addEventListener('click', ()=>tryOpenAddTransaction());
+  document.querySelectorAll('#filterChips .chip').forEach(c=>{
+    c.addEventListener('click', ()=>{ txFilter = c.dataset.filter; renderTransactions(); });
+  });
+  document.querySelectorAll('.plan-badge').forEach(b=>b.addEventListener('click', handlePlanBadgeClick));
+  updatePlanBadge();
+  setGreetingAndDate();
+  document.querySelector('.bn-item[data-page="dashboard"]').classList.add('active');
+  document.querySelector('.side-link[data-page="dashboard"]').classList.add('active');
+  renderDashboard();
+  if(subCheck.justExpired){
+    setTimeout(()=>toast('انتهى اشتراك Pro. بياناتك محفوظة، جدد الاشتراك للمتابعة.'), 400);
+  }
+  checkPaymentReturnFromUrl();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
